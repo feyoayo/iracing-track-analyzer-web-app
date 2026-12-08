@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { AppClient } from "@/components/app/AppClient";
 import type { PreparedSeason } from "@/lib/types";
 const season: PreparedSeason = {
@@ -11,8 +12,8 @@ const season: PreparedSeason = {
   ],
 };
 const props = { season, initialFavoriteSeries: [], ownedTrackIds: [], isAuthenticated: false };
-beforeEach(() => { localStorage.clear(); window.history.replaceState(null, "", "/"); });
-afterEach(cleanup);
+beforeEach(() => { vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); localStorage.clear(); window.history.replaceState(null, "", "/"); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 function openFilters() {
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
 }
@@ -24,6 +25,19 @@ async function openClasses() {
   return screen.findByRole("menuitemcheckbox", { name: "Formula" });
 }
 describe("multiple class selection", () => {
+  it("dismisses only the class menu when clicking the filter description", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/?classes=formula");
+    render(<AppClient {...props} />);
+    openFilters();
+    const description = screen.getByText("Choose which series and weeks to compare.");
+    await openClasses();
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Sports Car" }));
+    await user.click(description);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Filters" })).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "GT3 Test" })).toBeInTheDocument();
+  });
   it("uses shared URL classes ahead of saved choices and favorites", () => {
     window.history.replaceState(null, "", "/?classes=formula,oval&utm_source=share#filters");
     localStorage.setItem("iracing-track-analyzer-selection", JSON.stringify({ selectedClasses: ["Sports Car"], selectedSeries: ["GT3 Test"] }));
@@ -70,7 +84,7 @@ describe("multiple class selection", () => {
     expect(screen.getByRole("menuitemcheckbox", { name: "Formula" })).toHaveAttribute("aria-checked", "true");
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     expect(screen.getByRole("checkbox", { name: "GT3 Test" })).toBeChecked();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Formula Test" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Formula Test" }));
     await openClasses();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Sports Car" }));
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });

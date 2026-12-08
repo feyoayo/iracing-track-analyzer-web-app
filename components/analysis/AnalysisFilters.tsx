@@ -32,6 +32,7 @@ const CLASS_ORDER = ["Sports Car", "Formula", "Oval", "Other"];
 
 export function AnalysisFilters(props: Props) {
   const { t } = useI18n();
+  const [menuContainer, setMenuContainer] = useState<HTMLElement | null>(null);
   const [search, setSearch] = useState("");
   const visibleSeries = props.seriesNames.filter(name => name.toLowerCase().includes(search.trim().toLowerCase()));
   const orderedClasses = [...props.classes].sort((left, right) => {
@@ -42,7 +43,7 @@ export function AnalysisFilters(props: Props) {
   });
 
   return (
-    <section className="grid gap-5">
+    <section ref={setMenuContainer} className="grid gap-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -57,7 +58,7 @@ export function AnalysisFilters(props: Props) {
 
       <div className="grid gap-2">
         <Label htmlFor="class-select">{t("Classes")}</Label>
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
               id="class-select"
@@ -78,7 +79,7 @@ export function AnalysisFilters(props: Props) {
               <ChevronDown aria-hidden="true" className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-[var(--radix-dropdown-menu-trigger-width)] rounded-md">
+          <DropdownMenuContent container={menuContainer} align="start" className="w-[var(--radix-dropdown-menu-trigger-width)] rounded-md">
             {orderedClasses.map((value) => (
               <DropdownMenuCheckboxItem
                 key={value}

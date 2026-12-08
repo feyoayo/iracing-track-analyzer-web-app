@@ -40,7 +40,15 @@ export function AnalysisFilterDialog(props: Props) {
           {t("Filters")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl flex-col gap-0 overflow-hidden p-0">
+      <DialogContent
+        onPointerDownOutside={event => {
+          const target = event.detail.originalEvent.target;
+          if (!(target instanceof Element && target.matches("[data-dialog-overlay]"))) {
+            event.preventDefault();
+          }
+        }}
+        className="pointer-events-auto flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl flex-col gap-0 overflow-hidden p-0"
+      >
         <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
           <DialogTitle>{t("Filters")}</DialogTitle>
           <DialogDescription>{t("Choose which series and weeks to compare.")}</DialogDescription>
