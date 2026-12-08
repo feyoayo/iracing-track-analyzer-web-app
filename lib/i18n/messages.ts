@@ -125,6 +125,8 @@ export const ukMessages: Readonly<Record<string, string>> = {
   "Track history": "Історія траси",
   "{count} total appearances": "Усього використань: {count}",
   "History": "Історія",
+  "No appearances in the current season.": "У поточному сезоні немає використань.",
+  "No past seasons available.": "Минулі сезони недоступні.",
   "Close": "Закрити",
   "Profile": "Профіль",
   "User profile page placeholder.": "Сторінка профілю користувача ще в розробці.",

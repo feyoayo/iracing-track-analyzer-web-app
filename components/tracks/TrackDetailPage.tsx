@@ -144,7 +144,7 @@ export function TrackDetailPage({
 
         <Card>
           <CardContent className="p-5">
-            <TrackUsagePanel usage={usage} />
+            <TrackUsagePanel usage={usage} seasonName={seasonName} />
           </CardContent>
         </Card>
       </section>

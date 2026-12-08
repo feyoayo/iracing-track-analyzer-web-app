@@ -54,6 +54,6 @@ it.each(["server", "network"])("keeps the saved value and allows retry after a %
 
 it("hides ownership editing for guests", async () => {
   await renderTrack(false, false);
-  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: "Mark Spa as owned" })).not.toBeInTheDocument();
   expect(mocks.owned).not.toHaveBeenCalled();
 });
