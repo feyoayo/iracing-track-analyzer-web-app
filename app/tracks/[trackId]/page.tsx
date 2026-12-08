@@ -4,6 +4,8 @@ import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import { TrackDetailPage } from "@/components/tracks/TrackDetailPage";
 import { getLatestPreparedData } from "@/lib/data/preparedData";
+import { getOwnedTrackIds } from "@/lib/db/preferences";
+import { getCurrentUser } from "@/lib/supabase/auth";
 import { getTrackUsageById } from "@/lib/tracks/findTrackUsage";
 
 export default async function TrackPage({
@@ -26,13 +28,17 @@ export default async function TrackPage({
     notFound();
   }
 
-  const authSlot = await HeaderAuth();
+  const [authSlot, user] = await Promise.all([HeaderAuth(), getCurrentUser()]);
+  const ownedTrackIds = user ? await getOwnedTrackIds(user.id).catch(() => []) : [];
 
   return (
     <TrackDetailPage
+      key={`${trackId}-${user?.id ?? "guest"}`}
       season={season}
       seasonName={season.seasonName}
       usage={usage}
+      isAuthenticated={Boolean(user)}
+      initialOwned={ownedTrackIds.includes(trackId)}
       authSlot={authSlot}
       utilitySlot={<FeedbackDialog />}
     />
